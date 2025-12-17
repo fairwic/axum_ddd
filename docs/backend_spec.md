@@ -130,13 +130,12 @@ bjd_backend/
 │   ├── domain/             # [Domain Layer] 纯领域模型 (无外部依赖)
 │   │   ├── Cargo.toml
 │   │   └── src/
-│   │       ├── lib.rs
-│   │       ├── user/
-│   │       │   ├── mod.rs
-│   │       │   ├── entity.rs
-│   │       │   ├── vo.rs
-│   │       │   └── repo.rs   # Repository Trait
-│   │       └── product/
+│   │       ├── lib.rs        # 统一模块声明
+│   │       ├── cache.rs      # 缓存接口定义
+│   │       └── user/         # 聚合目录 (无 mod.rs)
+│   │           ├── entity.rs
+│   │           ├── vo.rs
+│   │           └── repo.rs   # Repository Trait
 │   │
 │   ├── infrastructure/     # [Infrastructure Layer] 技术实现
 │   │   ├── Cargo.toml
@@ -271,8 +270,75 @@ tracing.workspace = true
 | **编译隔离** | 修改 API 层不会重新编译 Domain 层，加快开发迭代 |
 | **依赖清晰** | 强制执行分层依赖，Domain 无法意外引入 SQLx |
 | **复用性** | Domain crate 可被其他项目（如 CLI 工具）复用 |
+| **模块集中** | 各 crate 的 `lib.rs` 统一管理模块声明，结构一目了然 |
 | **并行编译** | Cargo 可并行编译无依赖关系的 crate |
 | **测试隔离** | 各 crate 可独立运行测试 |
+
+### 4.6 模块管理规范 (Module Organization)
+
+本项目采用 **lib.rs 统一管理** 的模块声明方式，避免在每个子目录中创建 `mod.rs` 文件。
+
+#### 4.6.1 规范要求
+
+| 规则 | 说明 |
+| :--- | :--- |
+| **禁止 mod.rs** | 子目录不再使用 `mod.rs` 文件 |
+| **内联声明** | 所有子模块在各 crate 的 `lib.rs` 中使用内联语法声明 |
+| **单文件模块** | 只包含单个文件的模块，直接使用 `.rs` 文件（如 `cache.rs`） |
+
+#### 4.6.2 示例：lib.rs 内联模块声明
+
+```rust
+// crates/domain/src/lib.rs
+//! # BJD Domain
+//!
+//! 纯领域层，包含实体、值对象、仓储接口。
+
+// 缓存服务接口定义 (单文件模块)
+pub mod cache;
+
+// User 聚合模块 (内联声明子模块)
+pub mod user {
+    pub mod entity;
+    pub mod repo;
+    pub mod vo;
+}
+
+// Re-export commonly used types
+pub use user::entity::User;
+pub use user::repo::UserRepository;
+```
+
+```rust
+// crates/infrastructure/src/lib.rs
+//! # BJD Infrastructure
+//!
+//! 基础设施层，实现领域层定义的接口。
+
+pub mod config; // 单文件模块
+
+pub mod models {
+    pub mod user_model;
+}
+
+pub mod postgres {
+    pub mod user_repo;
+}
+
+pub mod redis {
+    pub mod cache;
+}
+
+pub use config::AppConfig;
+pub use postgres::user_repo::PgUserRepository;
+pub use redis::cache::RedisCacheService;
+```
+
+#### 4.6.3 优势
+
+- **结构清晰**: 打开 `lib.rs` 即可看到整个 crate 的模块结构
+- **减少文件碎片**: 无需维护多个只包含 `pub mod xxx;` 的 `mod.rs`
+- **编辑便捷**: 添加新模块只需修改 `lib.rs`，无需创建 `mod.rs`
 
 ## 5. 参考代码实现 (Reference Implementation)
 
