@@ -20,7 +20,7 @@
 ## ✨ 核心亮点
 
 ### 🏗️ 清晰的六边形架构
-\`\`\`
+```
 ┌─────────────────────────────────────┐
 │       API (Handlers, Router)        │  ← HTTP 入口
 ├─────────────────────────────────────┤
@@ -30,7 +30,7 @@
 ├─────────────────────────────────────┤
 │ Infrastructure (Postgres, Redis)    │  ← 可替换的技术实现
 └─────────────────────────────────────┘
-\`\`\`
+```
 
 ### 💪 硬核技术优势
 
@@ -71,7 +71,7 @@
 
 ## 📁 项目结构
 
-\`\`\`
+```
 ├── crates/
 │   ├── api/            # HTTP 层 - 瘦控制器，只做转发
 │   ├── application/    # 应用层 - 业务编排，事务边界
@@ -82,16 +82,16 @@
 │   └── server/         # 入口 - 依赖注入，一键启动
 ├── config/             # 配置 - development/production
 └── migrations/         # 迁移 - 版本化数据库变更
-\`\`\`
+```
 
 ### 🎯 依赖规则 (铁律)
 
-\`\`\`
+```
 domain     → 只依赖标准库，永远不改
 application → 依赖 domain，编排业务
 infrastructure → 实现 domain 的 Trait
 api        → 调用 application，不碰 domain
-\`\`\`
+```
 
 **违反这个规则 = PR 不过！**
 
@@ -101,24 +101,24 @@ api        → 调用 application，不碰 domain
 
 ### 1. 克隆 & 配置
 
-\`\`\`bash
+```bash
 git clone <repo>
 cd axum-scaffold
 
 # 配置数据库和 Redis
 vim config/default.toml
-\`\`\`
+```
 
 ### 2. 数据库迁移
 
-\`\`\`bash
+```bash
 cargo install sqlx-cli --no-default-features --features postgres
 sqlx migrate run
-\`\`\`
+```
 
 ### 3. 启动！
 
-\`\`\`bash
+```bash
 cargo run -p axum-server
 
 # 输出:
@@ -126,19 +126,19 @@ cargo run -p axum-server
 # ✅ Database connection established
 # ✅ Redis connection established
 # 🌐 Server running on http://0.0.0.0:3000
-\`\`\`
+```
 
 ### 4. 测试
 
-\`\`\`bash
+```bash
 # 健康检查
 curl http://localhost:3000/health
 
 # 创建用户
-curl -X POST http://localhost:3000/api/v1/users \\
-  -H "Content-Type: application/json" \\
+curl -X POST http://localhost:3000/api/v1/users \
+  -H "Content-Type: application/json" \
   -d '{"username": "test", "email": "test@example.com"}'
-\`\`\`
+```
 
 ---
 
@@ -160,14 +160,14 @@ curl -X POST http://localhost:3000/api/v1/users \\
 
 ## 🔧 开发命令
 
-\`\`\`bash
+```bash
 cargo run -p axum-server    # 开发运行
 cargo check                 # 快速检查
 cargo test                  # 运行测试
 cargo fmt                   # 格式化
 cargo clippy                # Lint
 cargo build --release       # 生产构建
-\`\`\`
+```
 
 ---
 
