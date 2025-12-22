@@ -67,9 +67,7 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!("📚 API docs: http://{}/api/v1", addr);
     tracing::info!("❤️  Health check: http://{}/health", addr);
 
-    axum::serve(listener, app)
-        .await
-        .context("Server error")?;
+    axum::serve(listener, app).await.context("Server error")?;
 
     Ok(())
 }

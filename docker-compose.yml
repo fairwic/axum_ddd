@@ -21,10 +21,10 @@ services:
       - "6379:6379"
     command: >
       redis-server
-      --requirepass your_password_here
+      --requirepass 
       --appendonly yes
     volumes:
       - redis:/data
 volumes:
-  pgdata:
+  pgdata: 
   redis:
